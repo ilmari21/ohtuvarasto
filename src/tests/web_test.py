@@ -40,11 +40,16 @@ class TestWarehouseWebApp(unittest.TestCase):
 
         self.post_form("/warehouses/1/add", {"quantity": "15"})
         response = self.client.get("/")
-        self.assertIn(b"Balance: 10.0", response.data)
+        self.assertIn(b"Balance: 0</p>", response.data)
+        self.assertIn(b"Not enough space in Storage", response.data)
+
+        self.post_form("/warehouses/1/add", {"quantity": "8"})
+        self.client.get("/")
 
         self.post_form("/warehouses/1/remove", {"quantity": "15"})
         response = self.client.get("/")
-        self.assertIn(b"Balance: 0.0", response.data)
+        self.assertIn(b"Balance: 8.0", response.data)
+        self.assertIn(b"Not enough items in Storage", response.data)
 
     def test_rejects_invalid_warehouse_and_inventory_values(self):
         self.post_form("/warehouses", {"name": "Invalid", "capacity": "0"})

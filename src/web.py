@@ -102,13 +102,30 @@ def _change_inventory(warehouse_id, operation):
 
 
 def _apply_inventory_change(warehouse, quantity, operation):
-    varasto = warehouse["varasto"]
     if operation == "add":
-        varasto.lisaa_varastoon(quantity)
+        _apply_addition(warehouse, quantity)
+    else:
+        _apply_removal(warehouse, quantity)
+
+
+def _apply_addition(warehouse, quantity):
+    if warehouse["varasto"].lisaa_varastoon(quantity):
         flash(f"Added items to {warehouse['name']}.")
     else:
-        varasto.ota_varastosta(quantity)
+        flash(
+            f"Not enough space in {warehouse['name']} "
+            "to add those items."
+        )
+
+
+def _apply_removal(warehouse, quantity):
+    if warehouse["varasto"].ota_varastosta(quantity) == quantity:
         flash(f"Removed items from {warehouse['name']}.")
+    else:
+        flash(
+            f"Not enough items in {warehouse['name']} "
+            "to remove that quantity."
+        )
 
 
 @warehouse_pages.post("/warehouses/<int:warehouse_id>/add")

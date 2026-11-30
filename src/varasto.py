@@ -23,22 +23,14 @@ class Varasto:
         return self.tilavuus - self.saldo
 
     def lisaa_varastoon(self, maara):
-        if maara < 0:
-            return
-        if maara <= self.paljonko_mahtuu():
-            self.saldo = self.saldo + maara
-        else:
-            self.saldo = self.tilavuus
+        if not 0 <= maara <= self.paljonko_mahtuu():
+            return False
+        self.saldo = self.saldo + maara
+        return True
 
     def ota_varastosta(self, maara):
-        if maara < 0:
+        if not 0 <= maara <= self.saldo:
             return 0.0
-        if maara > self.saldo:
-            kaikki_mita_voidaan = self.saldo
-            self.saldo = 0.0
-
-            return kaikki_mita_voidaan
-
         self.saldo = self.saldo - maara
 
         return maara
