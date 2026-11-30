@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warehouse inventory</title>
+  </head>
+  <body>
+    <main>
+      <h1>Warehouse inventory</h1>
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <ul aria-live="polite">
+            {% for message in messages %}
+              <li>{{ message }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% endwith %}
+
+      <section>
+        <h2>Create a warehouse</h2>
+        <form action="{{ url_for('warehouse.create_warehouse') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label for="name">Name</label>
+          <input id="name" name="name" required>
+          <label for="capacity">Capacity</label>
+          <input id="capacity" name="capacity" type="number" min="0.01" step="any" required>
+          <button type="submit">Create warehouse</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Warehouses</h2>
+        {% if warehouses %}
+          {% for warehouse in warehouses %}
+            <article>
+              <h3>{{ warehouse.name }}</h3>
+              <p>Balance: {{ warehouse.varasto.saldo }}</p>
+              <p>Capacity: {{ warehouse.varasto.tilavuus }}</p>
+              <p>Available space: {{ warehouse.varasto.paljonko_mahtuu() }}</p>
+              <form action="{{ url_for('warehouse.add_items', warehouse_id=warehouse.id) }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label for="add-{{ warehouse.id }}">Quantity to add</label>
+                <input id="add-{{ warehouse.id }}" name="quantity" type="number" min="0.01" step="any" required>
+                <button type="submit">Add items</button>
+              </form>
+              <form action="{{ url_for('warehouse.remove_items', warehouse_id=warehouse.id) }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label for="remove-{{ warehouse.id }}">Quantity to remove</label>
+                <input id="remove-{{ warehouse.id }}" name="quantity" type="number" min="0.01" step="any" required>
+                <button type="submit">Remove items</button>
+              </form>
+            </article>
+          {% endfor %}
+        {% else %}
+          <p>No warehouses have been created.</p>
+        {% endif %}
+      </section>
+    </main>
+  </body>
+</html>
