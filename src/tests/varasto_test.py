@@ -40,16 +40,24 @@ class TestVarasto(unittest.TestCase):
         self.assertAlmostEqual(self.varasto.paljonko_mahtuu(), 4)
 
     def test_lisataan_liikaa(self):
-        self.varasto.lisaa_varastoon(15)
+        self.assertFalse(self.varasto.lisaa_varastoon(15))
 
-        self.assertAlmostEqual(self.varasto.saldo, 10)
+        self.assertAlmostEqual(self.varasto.saldo, 0)
+
+    def test_liikaa_lisatessa_olemassa_oleva_saldo_sailyy(self):
+        self.varasto.lisaa_varastoon(8)
+
+        self.assertFalse(self.varasto.lisaa_varastoon(3))
+
+        self.assertAlmostEqual(self.varasto.saldo, 8)
 
     def test_otetaan_liikaa(self):
         self.varasto.lisaa_varastoon(8)
 
         saatu_maara = self.varasto.ota_varastosta(15)
 
-        self.assertAlmostEqual(saatu_maara, 8)
+        self.assertAlmostEqual(saatu_maara, 0)
+        self.assertAlmostEqual(self.varasto.saldo, 8)
 
     def test_negatiivinen_lisays_ei_muuta_saldoa(self):
         self.varasto.lisaa_varastoon(-5)
